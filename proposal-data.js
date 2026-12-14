@@ -34,13 +34,10 @@
         toolbarHint: "點擊卡片 3D 翻面，或按右側一次展開"
       },
       navItems: [
-        { id: "highlights-section", code: "01", label: "亮點" },
-        { id: "role-fit-section", code: "02", label: "切入點" },
-        { id: "cases-section", code: "03", label: "核心內容" },
-        { id: "experience-section", code: "04", label: "七分流程" },
-        { id: "skills-section", code: "05", label: "賞析元素" },
-        { id: "credentials-section", code: "06", label: "器材資訊" },
-        { id: "faq-section", code: "07", label: "Q&A" }
+        { id: "cases-section", code: "01", label: "核心篇章" },
+        { id: "experience-section", code: "02", label: "七分流程" },
+        { id: "credentials-section", code: "03", label: "器材資訊" },
+        { id: "faq-section", code: "04", label: "Q&A" }
       ],
       themeToggle: {
         toDarkLabel: "切換為深色模式",
@@ -69,9 +66,9 @@
           bridgeLabel: "↓ 本專題解析"
         },
         cases: {
-          code: "03",
+          code: "01",
           title: "三大核心篇章",
-          subtitle: "可切換「文化賞析」或「音樂理論」雙視角閱讀",
+          subtitle: "可切換「文化與賞析」或「音樂理論」雙視角閱讀",
           allFilter: "全部篇章",
           perspectiveLabel: "PERSPECTIVE",
           perspectives: {
@@ -102,9 +99,9 @@
           }
         },
         experience: {
-          code: "04",
-          title: "7 分鐘流程配置",
-          subtitle: "4 段精準控時，流暢銜接講解與音檔播放",
+          code: "02",
+          title: "7 分鐘節目流程",
+          subtitle: "4 段精準控時，流暢銜接講解與音檔賞析",
           allFilter: "全部階段"
         },
         skills: {
@@ -115,14 +112,14 @@
           evidenceLabel: "呈現方式"
         },
         credentials: {
-          code: "06",
+          code: "03",
           title: "基本資訊與器材清單",
           subtitle: "主講人員、報名類別與現場設備確認",
           educationHeading: "主講與報名",
           certHeading: "場地與器材"
         },
         faq: {
-          code: "07",
+          code: "04",
           title: "現場 Q&A 速查",
           subtitle: "歷史、樂理與場控重點提前整理"
         }
@@ -133,7 +130,7 @@
       name: "火炬、風笛與五聲音階",
       englishName: "Hogmanay",
       role: "深入探索蘇格蘭 Hogmanay 跨年慶典與音樂文化｜12/23（三）分享會提案",
-      domains: ["專題介紹", "蘇格蘭 Hogmanay", "高地風笛", "Auld Lang Syne"],
+      domains: ["專題介紹", "蘇格蘭 Hogmanay"],
       location: "12/23（三）音樂欣賞",
       experienceYears: "7 MIN TALK",
       summary:

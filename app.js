@@ -27,7 +27,7 @@
     { id: "ascii", code: "08", label: "互動字元場" },
     { id: "ripple", code: "09", label: "水波紋干涉" },
     { id: "orbital", code: "10", label: "3D 視差星軌" },
-    { id: "hogmanay3d", code: "11", label: "3D 五聲音階星環" },
+    { id: "blackhole", code: "11", label: "黑洞吸積盤" },
     { id: "off", code: "00", label: "關閉微粒" }
   ];
 
@@ -456,19 +456,21 @@
     if (isValidLayoutId(urlLayout)) {
       return urlLayout;
     }
-    try {
-      const saved = window.localStorage.getItem(LAYOUT_STORAGE_KEY);
-      if (isValidLayoutId(saved)) {
-        return saved;
+    if (getUrlParam(["inspector"]) === "1") {
+      try {
+        const saved = window.localStorage.getItem(LAYOUT_STORAGE_KEY);
+        if (isValidLayoutId(saved)) {
+          return saved;
+        }
+      } catch (_err) {
+        // 略過儲存權限例外
       }
-    } catch (_err) {
-      // 略過儲存權限例外
     }
-    return "bento-page";
+    return "classic";
   }
 
   function applyPageLayout(layoutId, barNode) {
-    const safeLayout = isValidLayoutId(layoutId) ? layoutId : "bento-page";
+    const safeLayout = isValidLayoutId(layoutId) ? layoutId : "classic";
     document.documentElement.setAttribute("data-page-layout", safeLayout);
 
     try {
@@ -671,7 +673,7 @@
         // 略過儲存權限例外
       }
     }
-    return prefersReducedMotion() ? "off" : "hogmanay3d";
+    return prefersReducedMotion() ? "off" : "blackhole";
   }
 
   function parseCssColorToRgb(raw) {
@@ -757,7 +759,8 @@
     let rippleDots = [];
     let rippleWaves = [];
     let orbitalRings = [];
-    let hogmanayRings = [];
+    let blackHoleParticles = [];
+    let blackHoleStars = [];
 
     function refreshPalette() {
       const styles = window.getComputedStyle(document.documentElement);
@@ -898,30 +901,39 @@
       }
     }
 
-    function initHogmanay3d() {
-      const minDim = Math.min(width, height);
-      const baseR = minDim * 0.16;
-      // 5 條同心 3D 軌道呼應大調五聲音階（Do - Re - Mi - Sol - La）與持續低音管律動
-      const pentatonicSpecs = [
-        { scale: 1.0, tiltX: 0.92, tiltZ: -0.24, speed: 0.22, embers: 2, droneAmp: 5.5, isWarm: true },
-        { scale: 1.46, tiltX: 1.04, tiltZ: -0.09, speed: -0.17, embers: 3, droneAmp: 7.0, isWarm: false },
-        { scale: 1.94, tiltX: 0.86, tiltZ: 0.08, speed: 0.14, embers: 3, droneAmp: 8.5, isWarm: true },
-        { scale: 2.46, tiltX: 1.12, tiltZ: 0.21, speed: -0.11, embers: 4, droneAmp: 6.5, isWarm: false },
-        { scale: 3.02, tiltX: 0.96, tiltZ: -0.15, speed: 0.09, embers: 4, droneAmp: 9.0, isWarm: true }
-      ];
-      hogmanayRings = pentatonicSpecs.map(function (spec, idx) {
-        return {
-          radius: baseR * spec.scale,
-          tiltX: spec.tiltX,
-          tiltZ: spec.tiltZ,
-          speed: spec.speed,
-          phase: idx * 1.28,
-          embers: spec.embers,
-          droneAmp: spec.droneAmp,
-          droneFreq: 2 + (idx % 3),
-          isWarm: spec.isWarm
-        };
-      });
+    function initBlackHole() {
+      blackHoleParticles = [];
+      blackHoleStars = [];
+
+      // 吸積盤流體粒子（固定電影感慢速自轉，內圈較快、外圈較慢符合開普勒軌道速度）
+      const particleCount = width < 720 ? 220 : 380;
+      for (let i = 0; i < particleCount; i += 1) {
+        const radialRatio = Math.pow(Math.random(), 0.72); // 內圈密度較高
+        const radiusNorm = 1.06 + radialRatio * 2.55;
+        const speed = (0.14 / Math.pow(radiusNorm, 1.15)) * (0.85 + Math.random() * 0.3);
+        blackHoleParticles.push({
+          angle: Math.random() * Math.PI * 2,
+          radiusNorm: radiusNorm,
+          speed: speed,
+          arcLen: 0.08 + Math.random() * 0.22,
+          thickness: 0.6 + Math.random() * 1.35,
+          alpha: (1 - radialRatio * 0.78) * (0.35 + Math.random() * 0.55),
+          heat: Math.max(0, 1 - radialRatio * 1.15 + (Math.random() - 0.5) * 0.25),
+          yOffset: (Math.random() - 0.5) * 0.14
+        });
+      }
+
+      // 極少量深空微塵星點，襯托深墨黑宇宙空間
+      const starCount = width < 720 ? 36 : 64;
+      for (let s = 0; s < starCount; s += 1) {
+        blackHoleStars.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: 0.5 + Math.random() * 1.0,
+          alpha: 0.08 + Math.random() * 0.22,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
     }
 
     function initSceneForMode() {
@@ -933,7 +945,7 @@
       else if (mode === "ascii") initAscii();
       else if (mode === "ripple") initRipple();
       else if (mode === "orbital") initOrbital();
-      else if (mode === "hogmanay3d") initHogmanay3d();
+      else if (mode === "blackhole") initBlackHole();
     }
 
     function resize() {
@@ -1548,150 +1560,182 @@
       }
     }
 
-    /* --- 11. 蘇格蘭 Hogmanay 3D 五聲音階星環（真實 3D 透視投影） --- */
-    function drawHogmanay3d() {
-      const cx = width * 0.52 + pointer.smoothNx * 28;
-      const cy = height * 0.48 + pointer.smoothNy * 20;
-      const focal = Math.max(width, height) * 0.95;
-      const scrollRatio = Math.min(scrollSmooth / 2400, 1.5);
-      const camPitch = pointer.smoothNy * 0.36 + scrollRatio * 0.28;
-      const camYaw = pointer.smoothNx * 0.42 + scrollRatio * 0.45;
-      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-      const torchGold = isDark ? { r: 232, g: 168, b: 92 } : { r: 176, g: 98, b: 42 };
-      const ringSegments = 72;
+    /* --- 11. 星際效應藝文版黑洞（正中央滿版、電影慢速自轉） --- */
+    function drawBlackHole(step) {
+      const cx = width * 0.5;
+      const cy = height * 0.45;
+      const minDim = Math.min(width, height);
+      const R = Math.max(76, Math.min(185, minDim * 0.21));
+      const tiltAngle = -0.11; // 細微斜傾，營造電影史詩構圖
+      const diskFlat = 0.24; // 吸積盤透視扁率
 
-      function projectPoint(x, y, z, rx, ry, rz) {
-        // 繞 Z 軸旋轉
-        const cosZ = Math.cos(rz);
-        const sinZ = Math.sin(rz);
-        const x1 = x * cosZ - y * sinZ;
-        const y1 = x * sinZ + y * cosZ;
-        const z1 = z;
-
-        // 繞 X 軸俯仰旋轉
-        const cosX = Math.cos(rx);
-        const sinX = Math.sin(rx);
-        const y2 = y1 * cosX - z1 * sinX;
-        const z2 = y1 * sinX + z1 * cosX;
-        const x2 = x1;
-
-        // 繞 Y 軸偏航旋轉
-        const cosY = Math.cos(ry);
-        const sinY = Math.sin(ry);
-        const x3 = x2 * cosY + z2 * sinY;
-        const z3 = -x2 * sinY + z2 * cosY;
-        const y3 = y2;
-
-        const scale = focal / (focal + z3 + 220);
-        return {
-          sx: cx + x3 * scale,
-          sy: cy + y3 * scale,
-          z: z3,
-          scale: scale
-        };
+      // 依熱度回傳暖金／琥珀銅／象牙白（嚴守無紫藍霓虹）
+      function diskColor(heat, alpha) {
+        const r = Math.round(188 + heat * 67);
+        const g = Math.round(92 + heat * 136);
+        const b = Math.round(32 + heat * 138);
+        return "rgba(" + r + ", " + g + ", " + b + ", " + alpha.toFixed(3) + ")";
       }
 
-      const emberDrawList = [];
-
-      for (let i = 0; i < hogmanayRings.length; i += 1) {
-        const ring = hogmanayRings[i];
-        const rx = ring.tiltX + camPitch;
-        const ry = camYaw * (0.75 + i * 0.08);
-        const rz = ring.tiltZ + time * 0.03 * (i % 2 === 0 ? 1 : -1);
-
-        // 繪製 3D 持續低音管微幅起伏軌道線
+      // 1. 深空極微塵星點
+      for (let s = 0; s < blackHoleStars.length; s += 1) {
+        const st = blackHoleStars[s];
+        const twinkle = 0.7 + 0.3 * Math.sin(time * 0.9 + st.phase);
         ctx.beginPath();
-        for (let s = 0; s <= ringSegments; s += 1) {
-          const theta = (s / ringSegments) * Math.PI * 2;
-          const droneWave =
-            Math.sin(theta * ring.droneFreq + time * 1.15 + ring.phase) * ring.droneAmp;
-          const px = Math.cos(theta) * ring.radius;
-          const py = Math.sin(theta) * ring.radius;
-          const pz = droneWave;
-          const p = projectPoint(px, py, pz, rx, ry, rz);
-          if (s === 0) ctx.moveTo(p.sx, p.sy);
-          else ctx.lineTo(p.sx, p.sy);
-        }
-
-        ctx.strokeStyle = toRgba(
-          ring.isWarm ? torchGold : palette.muted,
-          ring.isWarm ? (isDark ? 0.24 : 0.2) : (isDark ? 0.16 : 0.13)
-        );
-        ctx.lineWidth = ring.isWarm ? 1.05 : 0.75;
-        ctx.stroke();
-
-        // 收集各軌道上的 3D 暖金火炬光點（含微尾跡，稍後依深度排序繪製）
-        for (let e = 0; e < ring.embers; e += 1) {
-          const baseTheta =
-            ring.phase + time * ring.speed + (e * Math.PI * 2) / ring.embers;
-          const pz =
-            Math.sin(baseTheta * ring.droneFreq + time * 1.15 + ring.phase) *
-            ring.droneAmp;
-          const head = projectPoint(
-            Math.cos(baseTheta) * ring.radius,
-            Math.sin(baseTheta) * ring.radius,
-            pz,
-            rx,
-            ry,
-            rz
-          );
-
-          const trail = [];
-          for (let tr = 1; tr <= 4; tr += 1) {
-            const tTheta = baseTheta - ring.speed * tr * 0.18;
-            const tpz =
-              Math.sin(tTheta * ring.droneFreq + time * 1.15 + ring.phase) *
-              ring.droneAmp;
-            trail.push(
-              projectPoint(
-                Math.cos(tTheta) * ring.radius,
-                Math.sin(tTheta) * ring.radius,
-                tpz,
-                rx,
-                ry,
-                rz
-              )
-            );
-          }
-
-          emberDrawList.push({
-            head: head,
-            trail: trail,
-            isWarm: ring.isWarm || e % 2 === 0
-          });
-        }
-      }
-
-      // 依 Z 軸由遠到近排序（Painter's Algorithm），確保前後遮擋與景深精準
-      emberDrawList.sort(function (a, b) {
-        return b.head.z - a.head.z;
-      });
-
-      for (let k = 0; k < emberDrawList.length; k += 1) {
-        const item = emberDrawList[k];
-        const depthAlpha = Math.max(0.2, Math.min(0.88, item.head.scale * 0.82));
-        const color = item.isWarm ? torchGold : palette.accent;
-
-        for (let tr = 0; tr < item.trail.length; tr += 1) {
-          const tp = item.trail[tr];
-          const fade = (1 - (tr + 1) / (item.trail.length + 1)) * 0.42;
-          ctx.beginPath();
-          ctx.arc(tp.sx, tp.sy, Math.max(0.8, 1.8 * tp.scale), 0, Math.PI * 2);
-          ctx.fillStyle = toRgba(color, depthAlpha * fade);
-          ctx.fill();
-        }
-
-        ctx.beginPath();
-        ctx.arc(
-          item.head.sx,
-          item.head.sy,
-          Math.max(1.4, 2.9 * item.head.scale),
-          0,
-          Math.PI * 2
-        );
-        ctx.fillStyle = toRgba(color, depthAlpha);
+        ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(245, 236, 220, " + (st.alpha * twinkle).toFixed(3) + ")";
         ctx.fill();
       }
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(tiltAngle);
+
+      // 2. 柔和暖琥珀外暈（低調大氣，不刺眼）
+      const outerHalo = ctx.createRadialGradient(0, 0, R * 0.95, 0, 0, R * 3.8);
+      outerHalo.addColorStop(0, "rgba(235, 165, 84, 0.22)");
+      outerHalo.addColorStop(0.32, "rgba(198, 108, 42, 0.10)");
+      outerHalo.addColorStop(0.68, "rgba(110, 48, 18, 0.03)");
+      outerHalo.addColorStop(1, "rgba(11, 11, 13, 0)");
+      ctx.fillStyle = outerHalo;
+      ctx.beginPath();
+      ctx.arc(0, 0, R * 3.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 3. 重力透鏡彎曲光弧（黑洞背面吸積盤受重力彎折至上方與下方）
+      // 上方主彎折光弧
+      const upperLensSpecs = [
+        { rx: R * 1.18, ry: R * 1.16, lw: R * 0.22, a: 0.14, h: 0.72 },
+        { rx: R * 1.10, ry: R * 1.09, lw: R * 0.11, a: 0.28, h: 0.86 },
+        { rx: R * 1.045, ry: R * 1.045, lw: R * 0.038, a: 0.52, h: 0.98 }
+      ];
+      for (let u = 0; u < upperLensSpecs.length; u += 1) {
+        const sp = upperLensSpecs[u];
+        ctx.beginPath();
+        ctx.ellipse(0, 0, sp.rx, sp.ry, 0, Math.PI * 1.03, Math.PI * 1.97);
+        ctx.strokeStyle = diskColor(sp.h, sp.a);
+        ctx.lineWidth = sp.lw;
+        ctx.lineCap = "round";
+        ctx.stroke();
+      }
+
+      // 下方次彎折光弧（較柔細）
+      const lowerLensSpecs = [
+        { rx: R * 1.14, ry: R * 1.11, lw: R * 0.15, a: 0.09, h: 0.62 },
+        { rx: R * 1.05, ry: R * 1.045, lw: R * 0.035, a: 0.34, h: 0.90 }
+      ];
+      for (let l = 0; l < lowerLensSpecs.length; l += 1) {
+        const sp = lowerLensSpecs[l];
+        ctx.beginPath();
+        ctx.ellipse(0, 0, sp.rx, sp.ry, 0, Math.PI * 0.05, Math.PI * 0.95);
+        ctx.strokeStyle = diskColor(sp.h, sp.a);
+        ctx.lineWidth = sp.lw;
+        ctx.lineCap = "round";
+        ctx.stroke();
+      }
+
+      // 更新粒子角度（純粹電影慢速自轉，不隨滑鼠變動）
+      const dtScale = step * 0.016;
+      for (let i = 0; i < blackHoleParticles.length; i += 1) {
+        blackHoleParticles[i].angle += blackHoleParticles[i].speed * dtScale;
+      }
+
+      // 繪製吸積盤半圈的輔助函式（back = 後半圈在黑洞後面；front = 前半圈橫跨黑洞前方）
+      function drawDiskHalf(isFront) {
+        // 連續絲帶基底層
+        const bandCount = 5;
+        for (let b = 0; b < bandCount; b += 1) {
+          const t = b / (bandCount - 1);
+          const rx = R * (1.28 + t * 2.1);
+          const ry = rx * diskFlat;
+          const baseAlpha = (isFront ? 0.16 : 0.09) * (1 - t * 0.68);
+          ctx.beginPath();
+          ctx.ellipse(
+            0,
+            0,
+            rx,
+            ry,
+            0,
+            isFront ? 0 : Math.PI,
+            isFront ? Math.PI : Math.PI * 2
+          );
+          ctx.strokeStyle = diskColor(1 - t * 0.72, baseAlpha);
+          ctx.lineWidth = R * (0.14 - t * 0.075);
+          ctx.stroke();
+        }
+
+        // 電漿軌道流絲粒子
+        for (let i = 0; i < blackHoleParticles.length; i += 1) {
+          const p = blackHoleParticles[i];
+          const sinA = Math.sin(p.angle);
+          if ((isFront && sinA < 0) || (!isFront && sinA >= 0)) continue;
+
+          const rx = R * p.radiusNorm;
+          const ry = rx * diskFlat;
+          const yOff = p.yOffset * R * 0.16;
+
+          // 相對論性多普勒增亮（左側朝向觀測者微亮、右側微暗）
+          const doppler = 0.78 + 0.34 * Math.max(-1, Math.min(1, -Math.cos(p.angle)));
+          const finalAlpha = Math.min(0.92, p.alpha * doppler * (isFront ? 1.0 : 0.58));
+
+          ctx.beginPath();
+          ctx.ellipse(
+            0,
+            yOff,
+            rx,
+            ry,
+            0,
+            p.angle - p.arcLen,
+            p.angle
+          );
+          ctx.strokeStyle = diskColor(p.heat, finalAlpha);
+          ctx.lineWidth = p.thickness;
+          ctx.lineCap = "round";
+          ctx.stroke();
+        }
+      }
+
+      // 4. 先畫後半吸積盤（被黑洞遮住）
+      drawDiskHalf(false);
+
+      // 5. 純黑事件視界核心（Event Horizon）＋ 銳利光子環（Photon Ring）
+      ctx.beginPath();
+      ctx.arc(0, 0, R, 0, Math.PI * 2);
+      ctx.fillStyle = "#040406";
+      ctx.fill();
+
+      // 光子環內緣銳利暖金細邊
+      ctx.beginPath();
+      ctx.arc(0, 0, R * 1.008, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(252, 232, 194, 0.72)";
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(0, 0, R * 1.028, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(232, 166, 86, 0.34)";
+      ctx.lineWidth = 3.2;
+      ctx.stroke();
+
+      // 6. 最後畫前半吸積盤（橫跨純黑事件視界正前方）
+      drawDiskHalf(true);
+
+      // 前半吸積盤核心亮帶（最耀眼的水平暖金光帶）
+      const frontCoreGrad = ctx.createLinearGradient(-R * 2.9, 0, R * 2.9, 0);
+      frontCoreGrad.addColorStop(0, "rgba(180, 92, 34, 0)");
+      frontCoreGrad.addColorStop(0.24, "rgba(236, 168, 86, 0.28)");
+      frontCoreGrad.addColorStop(0.42, "rgba(255, 232, 190, 0.52)");
+      frontCoreGrad.addColorStop(0.58, "rgba(244, 194, 118, 0.36)");
+      frontCoreGrad.addColorStop(0.8, "rgba(196, 108, 42, 0.18)");
+      frontCoreGrad.addColorStop(1, "rgba(180, 92, 34, 0)");
+
+      ctx.beginPath();
+      ctx.ellipse(0, 0, R * 1.48, R * 1.48 * diskFlat, 0, 0.04, Math.PI - 0.04);
+      ctx.strokeStyle = frontCoreGrad;
+      ctx.lineWidth = R * 0.065;
+      ctx.stroke();
+
+      ctx.restore();
     }
 
     /* --- 主動畫迴圈（使用 performance.now() 計算 120Hz 時間步長校正 dt） --- */
@@ -1738,7 +1782,7 @@
       else if (mode === "ascii") drawAscii();
       else if (mode === "ripple") drawRipple();
       else if (mode === "orbital") drawOrbital();
-      else if (mode === "hogmanay3d") drawHogmanay3d();
+      else if (mode === "blackhole") drawBlackHole(step);
 
       rafId = window.requestAnimationFrame(frame);
     }
@@ -3065,7 +3109,7 @@
       },
       {
         key: "[04/04]",
-        msg: "MOUNT ENGINE :: Editorial 編輯誌 × 3D 五聲音階星環 × 景深卡片",
+        msg: "MOUNT ENGINE :: LSO 藝文展演 × 星際黑洞吸積盤",
         status: "READY",
         pct: 100,
         delay: 1040
