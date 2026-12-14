@@ -15,7 +15,7 @@
   display: none !important;
 }
 
-/* 電影開場編舞：黑洞由 2.35x 拉遠至 1.0x 期間先隱藏文字，就位後依序交錯浮現 */
+/* IMAX 電影開場編舞（約 4.5s）：黑洞 3.2s 從容拉遠，2.3s 起文字以 1.3s 柔焦清晰長過渡依序浮現 */
 body.is-cinematic-intro .site-header,
 body.is-cinematic-intro #hero-section .hero-kicker,
 body.is-cinematic-intro #hero-section .hero-title,
@@ -28,17 +28,20 @@ body.is-cinematic-intro #hero-section .hero-meta-card {
 }
 
 body.is-cinematic-intro #hero-section .hero-kicker {
-  transform: translateY(12px);
+  transform: translateY(14px);
+  filter: blur(6px);
 }
 
 body.is-cinematic-intro #hero-section .hero-title {
-  transform: translateY(20px) scale(0.96);
+  transform: translateY(24px) scale(0.95);
+  filter: blur(10px);
 }
 
 body.is-cinematic-intro #hero-section .hero-role,
 body.is-cinematic-intro #hero-section .explore-cta-wrap,
 body.is-cinematic-intro #hero-section .hero-meta-card {
-  transform: translateY(16px);
+  transform: translateY(18px);
+  filter: blur(7px);
 }
 
 body.is-cinematic-revealed .site-header,
@@ -49,9 +52,11 @@ body.is-cinematic-revealed #hero-section .explore-cta-wrap,
 body.is-cinematic-revealed #hero-section .hero-meta-card {
   opacity: 1;
   transform: translateY(0) scale(1);
+  filter: blur(0px);
   transition:
-    opacity 820ms var(--ease-out-expo),
-    transform 900ms var(--ease-out-expo);
+    opacity 1300ms var(--ease-out-expo),
+    transform 1400ms var(--ease-out-expo),
+    filter 1250ms var(--ease-out-expo);
 }
 
 body.is-cinematic-revealed #hero-section .hero-kicker {
@@ -59,23 +64,29 @@ body.is-cinematic-revealed #hero-section .hero-kicker {
 }
 
 body.is-cinematic-revealed #hero-section .hero-title {
-  transition-delay: 140ms;
+  transition-delay: 240ms;
 }
 
 body.is-cinematic-revealed #hero-section .hero-role {
-  transition-delay: 320ms;
+  transition-delay: 540ms;
 }
 
 body.is-cinematic-revealed #hero-section .explore-cta-wrap {
-  transition-delay: 480ms;
+  transition-delay: 820ms;
 }
 
 body.is-cinematic-revealed #hero-section .hero-meta-card,
 body.is-cinematic-revealed .site-header {
-  transition-delay: 640ms;
+  transition-delay: 1060ms;
 }
 
-/* 單屏沉浸式開場鎖定：點擊 EXPLORE 前僅顯示首屏，並先隱藏中間章節導覽 */
+/* 單屏沉浸式開場鎖定：未點擊 EXPLORE ↓ 前鎖定捲動，僅顯示首屏與隱藏中間章節導覽 */
+body.is-landing-locked {
+  overflow: hidden;
+  height: 100vh;
+  height: 100dvh;
+}
+
 body.is-landing-locked #cases-section,
 body.is-landing-locked #experience-section,
 body.is-landing-locked #credentials-section,
@@ -169,6 +180,14 @@ body.is-landing-unlocked #faq-section {
   display: none !important;
 }
 
+/* 鎖定 WebGL2 畫布以 100% 貼合視窗，配合 getBoundingClientRect 確保 iPhone 零變形 */
+.bg-blackhole-gl {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
 html,
 body {
   max-width: 100%;
@@ -256,20 +275,34 @@ body {
   color: #e6b165;
 }
 
-/* --- 2. 首屏滿版深墨黑劇院舞台（透出 3D 暖金弦線星環） --- */
+/* --- 2. 首屏滿版深墨黑劇院舞台（標題精準置中於畫面與黑洞正中央） --- */
 #hero-section {
+  position: relative;
   background-color: transparent;
   color: #f5f3ee;
   border-bottom: none;
-  padding-block: 76px 64px;
-  min-height: calc(100vh - 64px);
+  padding-block: 0;
+  min-height: calc(100vh - 62px);
+  min-height: calc(100dvh - 62px);
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+}
+
+#hero-section .container {
+  flex: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 #hero-section .hero-grid {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
 }
 
 #hero-section .hero-main {
@@ -277,6 +310,8 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
+  padding-bottom: 36px;
 }
 
 #hero-section .hero-kicker {
@@ -293,8 +328,9 @@ body {
   background-color: transparent;
   padding: 0;
   border-radius: 0;
-  color: rgba(245, 243, 238, 0.68);
+  color: rgba(245, 243, 238, 0.82);
   letter-spacing: 0.08em;
+  text-shadow: 0 2px 14px rgba(4, 4, 6, 0.96);
 }
 
 #hero-section .mono-chip + .mono-chip::before {
@@ -349,14 +385,18 @@ body {
   display: none;
 }
 
-/* 首屏底部：電影海報式極簡一行資訊列（主講 · 類別 · 時長） */
+/* 首屏底部：絕對定位貼齊首屏最底緣，完全不擠推正中央標題的垂直中心 */
 #hero-section .hero-meta-card {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 24px;
   background-color: transparent;
   border: none;
   border-top: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 0;
   box-shadow: none;
-  padding-top: 18px;
+  padding-top: 16px;
 }
 
 #hero-section .hero-meta-header {
@@ -785,8 +825,20 @@ body {
   }
 
   #hero-section {
-    padding-block: 44px 48px;
-    min-height: calc(100vh - 64px);
+    padding-block: 0;
+    min-height: calc(100vh - 62px);
+    min-height: calc(100dvh - 62px);
+  }
+
+  #hero-section .hero-main {
+    padding-bottom: 64px;
+  }
+
+  #hero-section .hero-meta-card {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    padding-top: 12px;
   }
 
   .header-inner {
@@ -857,6 +909,7 @@ body {
   body.is-cinematic-intro #hero-section .hero-meta-card {
     opacity: 1 !important;
     transform: none !important;
+    filter: none !important;
     pointer-events: auto !important;
   }
 

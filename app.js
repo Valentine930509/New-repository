@@ -762,7 +762,7 @@
     let blackHoleParticles = [];
     let blackHoleStars = [];
     let bhIntroStart = performance.now();
-    const BH_ZOOM_DURATION = 1800;
+    const BH_ZOOM_DURATION = 3200;
 
     function refreshPalette() {
       const styles = window.getComputedStyle(document.documentElement);
@@ -2096,30 +2096,7 @@
 
     if (actionsContainer) {
       clearNode(actionsContainer);
-      const toggleBtn = createEl(
-        "button",
-        {
-          id: "theme-toggle-btn",
-          className: "theme-toggle",
-          attrs: { type: "button" }
-        },
-        [
-          createEl("span", {
-            className: "theme-indicator",
-            attrs: { "aria-hidden": "true" }
-          }),
-          createEl("span", { className: "theme-toggle-label" })
-        ]
-      );
-
-      const initialTheme = getInitialTheme();
-      applyTheme(initialTheme, toggleBtn, data.ui.themeToggle);
-
-      toggleBtn.addEventListener("click", function () {
-        const current = document.documentElement.getAttribute("data-theme");
-        const next = current === "dark" ? "light" : "dark";
-        applyTheme(next, toggleBtn, data.ui.themeToggle);
-      });
+      document.documentElement.setAttribute("data-theme", "light");
 
       const replayBtn = createEl("button", {
         className: "boot-replay-btn",
@@ -2137,7 +2114,6 @@
       });
 
       actionsContainer.appendChild(replayBtn);
-      actionsContainer.appendChild(toggleBtn);
     }
   }
 
@@ -3144,7 +3120,7 @@
       document.body.classList.remove("is-cinematic-intro");
       document.body.classList.add("is-cinematic-revealed");
       cinematicRevealTimer = null;
-    }, 1420);
+    }, 2300);
   }
 
   /**
@@ -3332,7 +3308,7 @@
 
   /**
    * 單屏沉浸式開場（Landing Gate）：
-   * 初始進入僅呈現黑洞主視覺首屏，點擊 EXPLORE 或導覽連結後展開完整節目單並平滑捲動
+   * 進入頁面未點擊 EXPLORE ↓ 前鎖定捲動僅呈現首屏；點擊後展開下方 4 個節目單章節並平滑捲動
    */
   function setupExploreLanding() {
     const heroSection = document.getElementById("hero-section");
@@ -3368,8 +3344,7 @@
     heroMain.appendChild(ctaWrap);
 
     function unlockAndScroll(targetId) {
-      const wasLocked = document.body.classList.contains("is-landing-locked");
-      if (wasLocked) {
+      if (document.body.classList.contains("is-landing-locked")) {
         document.body.classList.remove("is-landing-locked");
         document.body.classList.add("is-landing-unlocked");
         exploreBtn.setAttribute("aria-expanded", "true");
@@ -3390,10 +3365,13 @@
       unlockAndScroll("cases-section");
     });
 
-    // 若使用者在單屏狀態下直接點擊頂部導覽列或首屏資訊連結，也自動展開並捲動至目標區段
+    // 在單屏鎖定時點擊頂部導覽或首屏資訊連結，亦自動展開並捲至對應章節
     document.addEventListener("click", function (event) {
       if (!document.body.classList.contains("is-landing-locked")) return;
-      const link = event.target && event.target.closest ? event.target.closest("a[href^='#']") : null;
+      const link =
+        event.target && event.target.closest
+          ? event.target.closest("a[href^='#']")
+          : null;
       if (!link) return;
       const href = link.getAttribute("href") || "";
       const targetId = href.slice(1);

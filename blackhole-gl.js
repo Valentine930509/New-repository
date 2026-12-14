@@ -143,20 +143,21 @@
     void main() {
       vec2 uv = (gl_FragCoord.xy - 0.5 * u_resolution) / min(u_resolution.x, u_resolution.y);
 
-      // 電影級鏡頭插值：u_intro = 0 (Cinema 近景仰斜特寫) -> u_intro = 1 (Panoramic 完整對稱全景)
+      // 相機位置與視線目標（近景偏向右上方黑洞特寫，拉遠後 100% 精準置中於畫面圓心）
       float tIntro = clamp(u_intro, 0.0, 1.0);
-      float camDist = mix(7.6, 19.2, tIntro);
+      float isPortrait = step(u_resolution.x, u_resolution.y);
+      float finalDist = mix(19.2, 22.8, isPortrait);
+      float camDist = mix(7.6, finalDist, tIntro);
       float camElev = mix(0.22, 0.115, tIntro);
       float camAzim = mix(-0.42, 0.0, tIntro) + u_time * 0.012;
       float roll    = mix(-0.24, -0.08, tIntro);
 
-      // 相機位置與視線目標（近景偏向右上方黑洞特寫，拉遠後收斂至正中央）
       vec3 ro = vec3(
         camDist * cos(camElev) * sin(camAzim),
         camDist * sin(camElev),
         camDist * cos(camElev) * cos(camAzim)
       );
-      vec3 target = mix(vec3(1.4, 0.45, 0.0), vec3(0.0, -0.1, 0.0), tIntro);
+      vec3 target = mix(vec3(1.4, 0.45, 0.0), vec3(0.0, 0.0, 0.0), tIntro);
 
       vec3 forward = normalize(target - ro);
       vec3 worldUp = vec3(sin(roll), cos(roll), 0.0);
@@ -294,7 +295,7 @@
     gl.bindVertexArray(vao);
     gl.useProgram(program);
 
-    const INTRO_DURATION = 1900;
+    const INTRO_DURATION = 3200;
     let introStart = performance.now();
     let active = true;
     let rafId = null;
@@ -303,19 +304,18 @@
     let stepCount = 96;
 
     function resize() {
-      const w = window.innerWidth;
-      const h = window.innerHeight;
+      // 以畫布實際 CSS 渲染尺寸為準，確保 iPhone Safari 網址列縮放時長寬比誤差為 0%、黑洞永不變形
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(1, rect.width || window.innerWidth);
+      const h = Math.max(1, rect.height || window.innerHeight);
       const isMobile = w < 768;
-      // 桌機清晰且流暢、手機適度降採樣確保不發燙
       const scale = isMobile
-        ? Math.min(window.devicePixelRatio || 1, 1.0) * 0.62
+        ? Math.min(window.devicePixelRatio || 1, 1.5) * 0.72
         : Math.min(window.devicePixelRatio || 1, 1.15) * 0.85;
-      stepCount = isMobile ? 76 : 104;
+      stepCount = isMobile ? 84 : 104;
 
-      canvas.width = Math.max(320, Math.floor(w * scale));
-      canvas.height = Math.max(240, Math.floor(h * scale));
-      canvas.style.width = w + "px";
-      canvas.style.height = h + "px";
+      canvas.width = Math.max(1, Math.round(w * scale));
+      canvas.height = Math.max(1, Math.round(h * scale));
       gl.viewport(0, 0, canvas.width, canvas.height);
     }
 
@@ -396,6 +396,9 @@
 
     resize();
     window.addEventListener("resize", resize);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", resize);
+    }
     document.addEventListener("visibilitychange", function () {
       if (document.hidden) {
         stop();
