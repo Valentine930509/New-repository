@@ -3120,7 +3120,7 @@
       document.body.classList.remove("is-cinematic-intro");
       document.body.classList.add("is-cinematic-revealed");
       cinematicRevealTimer = null;
-    }, 2300);
+    }, 1400);
   }
 
   /**

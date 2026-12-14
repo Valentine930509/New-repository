@@ -64,20 +64,20 @@ body.is-cinematic-revealed #hero-section .hero-kicker {
 }
 
 body.is-cinematic-revealed #hero-section .hero-title {
-  transition-delay: 240ms;
+  transition-delay: 200ms;
 }
 
 body.is-cinematic-revealed #hero-section .hero-role {
-  transition-delay: 540ms;
+  transition-delay: 460ms;
 }
 
 body.is-cinematic-revealed #hero-section .explore-cta-wrap {
-  transition-delay: 820ms;
+  transition-delay: 700ms;
 }
 
 body.is-cinematic-revealed #hero-section .hero-meta-card,
 body.is-cinematic-revealed .site-header {
-  transition-delay: 1060ms;
+  transition-delay: 900ms;
 }
 
 /* 單屏沉浸式開場鎖定：未點擊 EXPLORE ↓ 前鎖定捲動，僅顯示首屏與隱藏中間章節導覽 */
