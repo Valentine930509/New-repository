@@ -1,0 +1,237 @@
+/* ==========================================================================
+   Proposal 3D 輕量景深互動層（proposal-3d.css）
+   - 嚴守 AGENTS.md：無紫藍霓虹、無厚重毛玻璃陰影、不破壞 1px border 與微倒角
+   - 克制精準型 3D Tilt（最大 ±6°）＋ 子層標題與數據標籤分層浮起（translateZ）
+   - 完整支援 prefers-reduced-motion、觸控裝置與 @media print 降級
+   ========================================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+  .tilt-card {
+    --tilt-rx: 0deg;
+    --tilt-ry: 0deg;
+    --tilt-lift: 0px;
+    transform-style: preserve-3d;
+    transform: perspective(1100px) rotateX(var(--tilt-rx)) rotateY(var(--tilt-ry))
+      translate3d(0, var(--tilt-lift), 0);
+    transition:
+      transform 420ms var(--ease-out-expo),
+      border-color 240ms var(--ease-out-expo),
+      background-color 240ms var(--ease-out-expo);
+    will-change: transform;
+  }
+
+  .tilt-card.is-tilting {
+    --tilt-lift: -3px;
+    transition:
+      transform 90ms linear,
+      border-color 220ms var(--ease-out-expo);
+    border-color: var(--accent);
+  }
+
+  /* 子層標題與等寬數據標籤的細微 Z 軸分層景深 */
+  .tilt-card .highlight-metric,
+  .tilt-card .role-fit-pain-title,
+  .tilt-card .case-title,
+  .tilt-card .skill-category,
+  .tilt-card .hero-meta-header,
+  .tilt-card .credential-name {
+    transform: translateZ(0px);
+    transition: transform 320ms var(--ease-out-expo);
+  }
+
+  .tilt-card .mono-chip,
+  .tilt-card .case-metric-value,
+  .tilt-card .contact-item {
+    transform: translateZ(0px);
+    transition: transform 320ms var(--ease-out-expo);
+  }
+
+  .tilt-card.is-tilting .highlight-metric,
+  .tilt-card.is-tilting .role-fit-pain-title,
+  .tilt-card.is-tilting .case-title,
+  .tilt-card.is-tilting .skill-category,
+  .tilt-card.is-tilting .hero-meta-header,
+  .tilt-card.is-tilting .credential-name {
+    transform: translateZ(14px);
+  }
+
+  .tilt-card.is-tilting .mono-chip,
+  .tilt-card.is-tilting .case-metric-value,
+  .tilt-card.is-tilting .contact-item {
+    transform: translateZ(10px);
+  }
+}
+
+/* 觸控與行動裝置：保持純淨平面不觸發 3D 傾斜 */
+@media (hover: none), (pointer: coarse) {
+  .tilt-card {
+    transform: none !important;
+    transform-style: flat !important;
+  }
+}
+
+/* 無障礙減少動態效果降級 */
+@media (prefers-reduced-motion: reduce) {
+  .tilt-card,
+  .tilt-card.is-tilting,
+  .tilt-card * {
+    transform: none !important;
+    transform-style: flat !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* 列印 PDF 降級：完全還原為乾淨平面文件 */
+@media print {
+  .tilt-card,
+  .tilt-card.is-tilting,
+  .tilt-card * {
+    transform: none !important;
+    transform-style: flat !important;
+  }
+}
+
+/* ==========================================================================
+   行動裝置響應式防溢出強化（修正 bento-page × 黃金比例於窄螢幕之裁切問題）
+   ========================================================================== */
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.inspector-fab[hidden] {
+  display: none !important;
+}
+
+.layout-shell,
+.layout-shell > *,
+.section,
+.section .container,
+.hero-grid > *,
+.hero-main,
+.hero-meta-card,
+.skills-marquee-bar,
+.marquee-viewport {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 1120px) {
+  [data-page-layout="bento-page"] .layout-shell,
+  [data-page-layout="bento-page"] #hero-section .hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  [data-page-layout="bento-page"] .layout-shell {
+    padding: 16px 14px 48px;
+    gap: 16px;
+  }
+
+  [data-page-layout="bento-page"] #hero-section {
+    padding: 20px 16px;
+  }
+
+  .header-inner {
+    gap: 8px;
+  }
+
+  .brand-link {
+    min-width: 0;
+    font-size: 14px;
+  }
+
+  .brand-tag {
+    display: none;
+  }
+
+  .header-actions {
+    flex-shrink: 0;
+    gap: 6px;
+  }
+
+  .boot-replay-btn,
+  .theme-toggle {
+    padding: 6px 8px;
+    font-size: 11px;
+  }
+
+  .hero-kicker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .hero-title {
+    font-size: clamp(24px, 6.4vw, 32px);
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .hero-en-name {
+    display: block;
+    margin-left: 0;
+    margin-top: 4px;
+    font-size: 16px;
+  }
+
+  .hero-role,
+  .hero-summary {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  /* 行動版將 Bento 雙欄資訊表收斂為單欄，避免右側項目被擠出螢幕 */
+  [data-page-layout="bento-page"] #hero-section .contact-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-page-layout="bento-page"] #hero-section .contact-item:nth-child(odd) {
+    border-right: none;
+  }
+
+  [data-page-layout="bento-page"] #hero-section .contact-item:nth-last-child(-n + 2) {
+    border-bottom: var(--border-width) solid var(--border);
+  }
+
+  [data-page-layout="bento-page"] #hero-section .contact-item:last-child {
+    border-bottom: none;
+  }
+
+  .contact-link {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    padding: 10px 12px;
+  }
+
+  .contact-value {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* 修正 bento-page 下三欄指標條在手機版維持單欄顯示 */
+  [data-page-layout="bento-page"] #cases-section .case-metrics-strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-page-layout="bento-page"] #cases-section .case-metric-cell {
+    border-right: none;
+    border-bottom: var(--border-width) solid var(--border);
+  }
+
+  [data-page-layout="bento-page"] #cases-section .case-metric-cell:last-child {
+    border-bottom: none;
+  }
+
+  .perspective-bar,
+  .filter-bar,
+  .qa-toolbar {
+    flex-wrap: wrap;
+  }
+}

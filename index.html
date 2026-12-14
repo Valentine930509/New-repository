@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light" data-style="editorial" data-page-layout="bento-page" data-perspective="ux" data-type-scale="golden">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="音樂欣賞｜歲末加分活動提案：火炬、風笛與五聲音階——深入探索蘇格蘭 Hogmanay 跨年慶典與音樂文化。">
+  <title>火炬、風笛與五聲音階 — 12/23 聖誕與新年音樂分享會 Proposal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,700;1,6..72,500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="proposal-3d.css">
+  <script src="proposal-data.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div id="boot-overlay" class="boot-overlay" role="dialog" aria-modal="true" aria-label="互動式提案載入畫面" hidden></div>
+
+  <canvas id="bg-particles-canvas" class="bg-particles-canvas" aria-hidden="true"></canvas>
+
+  <a id="skip-link" class="skip-link" href="#main-content"></a>
+
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <div class="header-brand" id="header-brand"></div>
+      <nav class="site-nav" id="site-nav" aria-label="主要導覽"></nav>
+      <div class="header-actions" id="header-actions"></div>
+    </div>
+  </header>
+
+  <main id="main-content" class="site-main">
+    <div class="layout-shell">
+      <div class="layout-rail">
+        <section id="hero-section" class="section hero-section" aria-labelledby="hero-heading"></section>
+        <section id="highlights-section" class="section highlights-section" aria-labelledby="highlights-heading"></section>
+        <section id="skills-section" class="section skills-section" aria-labelledby="skills-heading"></section>
+      </div>
+
+      <div class="layout-stream">
+        <section id="looking-for-section" class="section looking-for-section" aria-label="提案摘要與器材概覽"></section>
+        <section id="role-fit-section" class="section role-fit-section" aria-labelledby="role-fit-heading"></section>
+        <section id="cases-section" class="section cases-section" aria-labelledby="cases-heading"></section>
+        <section id="experience-section" class="section experience-section" aria-labelledby="experience-heading"></section>
+        <section id="credentials-section" class="section credentials-section" aria-labelledby="credentials-heading"></section>
+        <section id="faq-section" class="section faq-section" aria-labelledby="faq-heading"></section>
+      </div>
+    </div>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+
+  <button
+    id="inspector-fab"
+    class="inspector-fab"
+    type="button"
+    aria-haspopup="dialog"
+    aria-expanded="false"
+    aria-controls="studio-inspector-drawer"
+    hidden
+  >
+    <span class="inspector-fab-icon" aria-hidden="true">⊞</span>
+    <span>外觀與版面</span>
+  </button>
+
+  <div id="inspector-backdrop" class="inspector-backdrop" hidden></div>
+
+  <aside
+    id="studio-inspector-drawer"
+    class="inspector-drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="inspector-title"
+    hidden
+  >
+    <div class="inspector-drawer-header">
+      <div class="inspector-title-group">
+        <span class="inspector-kicker">STUDIO INSPECTOR</span>
+        <h2 id="inspector-title" class="inspector-title">外觀與版面設定</h2>
+      </div>
+      <button
+        id="inspector-close-btn"
+        class="inspector-close-btn"
+        type="button"
+        aria-label="關閉外觀與版面抽屜"
+      >
+        <svg
+          class="inspector-close-icon"
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M3.5 3.5L12.5 12.5M12.5 3.5L3.5 12.5"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="square"
+          />
+        </svg>
+      </button>
+    </div>
+
+    <div class="inspector-drawer-body">
+      <div class="inspector-group style-switcher-bar" id="style-switcher-bar"></div>
+      <div class="inspector-group layout-switcher-bar" id="layout-switcher-bar"></div>
+      <div class="inspector-group scale-switcher-bar" id="scale-switcher-bar"></div>
+      <div class="inspector-group particles-switcher-bar" id="particles-switcher-bar"></div>
+    </div>
+  </aside>
+
+  <noscript>
+    <div class="container noscript-banner">
+      <p>本互動式 Proposal 頁面需啟用 JavaScript 以從 <code>proposal-data.js</code> 載入內容。</p>
+    </div>
+  </noscript>
+</body>
+</html>
