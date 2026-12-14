@@ -1812,10 +1812,27 @@
       }
     }
 
+    function getBlackHoleGL() {
+      if (typeof window.initBlackHoleGL === "function") {
+        return window.initBlackHoleGL();
+      }
+      return null;
+    }
+
     function setMode(nextMode) {
       const safeMode = isValidParticleMode(nextMode) ? nextMode : "off";
       mode = safeMode;
       stop();
+
+      const glBH = getBlackHoleGL();
+      if (mode === "blackhole" && glBH && glBH.isSupported) {
+        glBH.setActive(true);
+        return;
+      }
+      if (glBH) {
+        glBH.setActive(false);
+      }
+
       if (mode !== "off") {
         refreshPalette();
         initSceneForMode();
@@ -1883,6 +1900,13 @@
       refreshPalette: refreshPalette,
       replayBlackHoleIntro: function () {
         bhIntroStart = performance.now();
+        const glBH = getBlackHoleGL();
+        if (glBH && glBH.isSupported) {
+          mode = "blackhole";
+          stop();
+          glBH.replayIntro();
+          return;
+        }
         if (mode !== "blackhole") {
           setMode("blackhole");
         }

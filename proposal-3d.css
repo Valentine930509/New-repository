@@ -163,7 +163,8 @@ body.is-landing-unlocked #faq-section {
   transform: translateY(3px);
 }
 
-.inspector-fab[hidden] {
+.inspector-fab[hidden],
+.bg-blackhole-gl[hidden] {
   display: none !important;
 }
 
@@ -363,14 +364,17 @@ body {
 
 #hero-section .contact-list {
   display: flex;
+  flex-direction: row;
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 8px 28px;
+  gap: 8px 32px;
 }
 
 #hero-section .contact-item {
   border: none;
+  width: auto;
+  flex: 0 0 auto;
 }
 
 /* 首屏隱藏「協助演出人員：無」，保留於內頁 03 器材資訊完整呈現 */

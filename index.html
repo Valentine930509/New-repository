@@ -11,11 +11,13 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="proposal-3d.css">
   <script src="proposal-data.js" defer></script>
+  <script src="blackhole-gl.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
   <div id="boot-overlay" class="boot-overlay" role="dialog" aria-modal="true" aria-label="互動式提案載入畫面" hidden></div>
 
+  <canvas id="bg-blackhole-gl" class="bg-particles-canvas bg-blackhole-gl" aria-hidden="true"></canvas>
   <canvas id="bg-particles-canvas" class="bg-particles-canvas" aria-hidden="true"></canvas>
 
   <a id="skip-link" class="skip-link" href="#main-content"></a>
