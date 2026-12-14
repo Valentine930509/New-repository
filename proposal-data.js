@@ -129,12 +129,11 @@
     profile: {
       name: "火炬、風笛與五聲音階",
       englishName: "Hogmanay",
-      role: "深入探索蘇格蘭 Hogmanay 跨年慶典與音樂文化｜12/23（三）分享會提案",
-      domains: ["專題介紹", "蘇格蘭 Hogmanay"],
+      role: "深入探索蘇格蘭跨年慶典與音樂文化",
+      domains: [],
       location: "12/23（三）音樂欣賞",
       experienceYears: "7 MIN TALK",
-      summary:
-        "從長老教會壓抑聖誕節至 1958 年的歷史談起，走進蘇格蘭火祭與 First-footing 跨年習俗；現場賞析高地風笛持續低音管與 Ceilidh 舞曲，剖析《友誼地久天長》五聲音階與弱起拍，最後連結臺灣〈驪歌〉，感受由狂歡轉向溫馨的跨年魅力。",
+      summary: "",
       contacts: [
         {
           label: "主講／主演出者",
@@ -150,13 +149,13 @@
         },
         {
           label: "報名類別",
-          display: "專題介紹（世界新年與音樂文化）",
+          display: "專題介紹",
           href: "#cases-section",
           external: false
         },
         {
           label: "預計時長",
-          display: "共計 7 分鐘（4 段）",
+          display: "共計 7 分鐘",
           href: "#experience-section",
           external: false
         }

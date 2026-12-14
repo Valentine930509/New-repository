@@ -761,6 +761,8 @@
     let orbitalRings = [];
     let blackHoleParticles = [];
     let blackHoleStars = [];
+    let bhIntroStart = performance.now();
+    const BH_ZOOM_DURATION = 1800;
 
     function refreshPalette() {
       const styles = window.getComputedStyle(document.documentElement);
@@ -1560,13 +1562,19 @@
       }
     }
 
-    /* --- 11. 星際效應藝文版黑洞（正中央滿版、電影慢速自轉） --- */
+    /* --- 11. 星際效應藝文版黑洞（正中央滿版、1.8s 電影拉遠開場 ＋ 慢速自轉） --- */
     function drawBlackHole(step) {
       const cx = width * 0.5;
       const cy = height * 0.45;
       const minDim = Math.min(width, height);
-      const R = Math.max(76, Math.min(185, minDim * 0.21));
-      const tiltAngle = -0.11; // 細微斜傾，營造電影史詩構圖
+      const baseR = Math.max(76, Math.min(185, minDim * 0.21));
+      const introProgress = prefersReducedMotion()
+        ? 1
+        : Math.min(Math.max((performance.now() - bhIntroStart) / BH_ZOOM_DURATION, 0), 1);
+      const easedIntro = easeOutExpo(introProgress);
+      const zoomScale = 2.35 - 1.35 * easedIntro; // 由 2.35x 近距離緩緩拉遠至 1.0x
+      const R = baseR * zoomScale;
+      const tiltAngle = -0.23 + 0.12 * easedIntro; // 隨鏡頭拉遠由 -0.23 轉正至 -0.11
       const diskFlat = 0.24; // 吸積盤透視扁率
 
       // 依熱度回傳暖金／琥珀銅／象牙白（嚴守無紫藍霓虹）
@@ -1873,6 +1881,12 @@
     return {
       setMode: setMode,
       refreshPalette: refreshPalette,
+      replayBlackHoleIntro: function () {
+        bhIntroStart = performance.now();
+        if (mode !== "blackhole") {
+          setMode("blackhole");
+        }
+      },
       getMode: function () {
         return mode;
       }
@@ -2075,15 +2089,16 @@
 
       const replayBtn = createEl("button", {
         className: "boot-replay-btn",
-        text: "BOOT ↻",
+        text: "REPLAY ↻",
         attrs: {
           type: "button",
-          "aria-label": "重播系統開機載入動畫",
-          title: "重播開機載入動畫"
+          "aria-label": "重播黑洞拉遠開場動畫",
+          title: "重播黑洞拉遠開場動畫"
         }
       });
 
       replayBtn.addEventListener("click", function () {
+        window.scrollTo({ top: 0, behavior: "auto" });
         runBootSequence(data, true);
       });
 
@@ -3060,178 +3075,42 @@
   }
 
   /**
-   * 遊戲式 Boot Sequence 開機載入演出（首次進入自動播放，Esc / 點擊可隨時跳過）
+   * 電影感黑洞拉遠開場編舞（取代舊終端機 Boot 框）：
+   * 0.0s–1.8s 黑洞從 2.35x 近距離緩緩拉遠至 1.0x 適合距離
+   * 1.42s 起 眉標 ➔ 主標題 ➔ 副標 ➔ EXPLORE ➔ 底部資訊與頂部列依序柔和浮現（總長約 2.5s）
    */
-  function runBootSequence(data, forceReplay) {
+  let cinematicRevealTimer = null;
+
+  function runBootSequence(_data, _forceReplay) {
     const overlay = document.getElementById("boot-overlay");
-    if (!overlay || !data) return;
-
-    if (!forceReplay) {
-      if (prefersReducedMotion()) return;
-      try {
-        if (window.sessionStorage.getItem(BOOT_SESSION_KEY) === "1") {
-          return;
-        }
-      } catch (_err) {
-        // 略過儲存權限例外
-      }
+    if (overlay) {
+      overlay.hidden = true;
+      clearNode(overlay);
     }
 
-    clearNode(overlay);
-    overlay.classList.remove("is-exiting");
-    overlay.hidden = false;
-    document.body.classList.add("is-booting");
-
-    const caseCount = String(data.caseStudies.length).padStart(2, "0");
-    const expCount = String(data.experiences.length).padStart(2, "0");
-
-    const steps = [
-      {
-        key: "[01/04]",
-        msg: "INIT PROPOSAL :: " + data.profile.name + " (" + data.profile.experienceYears + ")",
-        status: "OK",
-        pct: 28,
-        delay: 140
-      },
-      {
-        key: "[02/04]",
-        msg: "LOAD MODULES :: " + caseCount + " 核心篇章 × " + expCount + " 段流程時間軸",
-        status: "OK",
-        pct: 58,
-        delay: 420
-      },
-      {
-        key: "[03/04]",
-        msg: "VERIFY GUARD :: Zero-Build / 安全 DOM 防 XSS 檢核",
-        status: "PASS",
-        pct: 84,
-        delay: 720
-      },
-      {
-        key: "[04/04]",
-        msg: "MOUNT ENGINE :: LSO 藝文展演 × 星際黑洞吸積盤",
-        status: "READY",
-        pct: 100,
-        delay: 1040
-      }
-    ];
-
-    const timers = [];
-    let finished = false;
-
-    const skipBtn = createEl("button", {
-      className: "boot-skip-btn",
-      text: "SKIP [ESC]",
-      attrs: { type: "button", "aria-label": "跳過開機載入動畫" }
-    });
-
-    const percentEl = createEl("span", {
-      className: "boot-percent",
-      text: "00%"
-    });
-
-    const progressFill = createEl("div", { className: "boot-progress-fill" });
-
-    const lineNodes = steps.map(function (step) {
-      return createEl("div", { className: "boot-line" }, [
-        createEl("div", null, [
-          createEl("span", { className: "boot-line-key", text: step.key }),
-          createEl("span", { className: "boot-line-msg", text: step.msg })
-        ]),
-        createEl("span", {
-          className: "boot-line-status",
-          text: "[" + step.status + "]"
-        })
-      ]);
-    });
-
-    const frame = createEl("div", { className: "boot-frame" }, [
-      createEl("div", { className: "boot-head" }, [
-        createEl("span", { className: "boot-title" }, [
-          createEl("span", {
-            className: "boot-dot",
-            attrs: { "aria-hidden": "true" }
-          }),
-          createEl("span", {
-            text: "PROPOSAL BOOT SEQUENCE · " + data.meta.updatedAt
-          })
-        ]),
-        skipBtn
-      ]),
-      createEl("div", { className: "boot-logs" }, lineNodes),
-      createEl("div", { className: "boot-foot" }, [
-        createEl("div", { className: "boot-progress-meta" }, [
-          createEl("span", { text: "SYSTEM LOADING" }),
-          percentEl
-        ]),
-        createEl("div", { className: "boot-progress-track" }, [progressFill])
-      ])
-    ]);
-
-    overlay.appendChild(frame);
-
-    function markPlayed() {
-      try {
-        window.sessionStorage.setItem(BOOT_SESSION_KEY, "1");
-      } catch (_err) {
-        // 略過儲存例外
-      }
+    if (cinematicRevealTimer) {
+      window.clearTimeout(cinematicRevealTimer);
+      cinematicRevealTimer = null;
     }
 
-    function cleanupKeyListener() {
-      window.removeEventListener("keydown", onEscKey);
+    if (prefersReducedMotion()) {
+      document.body.classList.remove("is-cinematic-intro");
+      document.body.classList.add("is-cinematic-revealed");
+      return;
     }
 
-    function finishBoot(immediate) {
-      if (finished) return;
-      finished = true;
-      timers.forEach(function (id) {
-        window.clearTimeout(id);
-      });
-      cleanupKeyListener();
-      markPlayed();
-      document.body.classList.remove("is-booting");
+    document.body.classList.remove("is-cinematic-revealed");
+    document.body.classList.add("is-cinematic-intro");
 
-      if (immediate) {
-        overlay.hidden = true;
-        clearNode(overlay);
-        return;
-      }
-
-      overlay.classList.add("is-exiting");
-      window.setTimeout(function () {
-        overlay.hidden = true;
-        overlay.classList.remove("is-exiting");
-        clearNode(overlay);
-      }, 580);
+    if (particleEngine && typeof particleEngine.replayBlackHoleIntro === "function") {
+      particleEngine.replayBlackHoleIntro();
     }
 
-    function onEscKey(event) {
-      if (event.key === "Escape") {
-        finishBoot(true);
-      }
-    }
-
-    skipBtn.addEventListener("click", function () {
-      finishBoot(true);
-    });
-    window.addEventListener("keydown", onEscKey);
-
-    steps.forEach(function (step, idx) {
-      const id = window.setTimeout(function () {
-        if (finished) return;
-        lineNodes[idx].classList.add("is-visible");
-        percentEl.textContent = String(step.pct).padStart(2, "0") + "%";
-        progressFill.style.width = step.pct + "%";
-      }, step.delay);
-      timers.push(id);
-    });
-
-    timers.push(
-      window.setTimeout(function () {
-        finishBoot(false);
-      }, 1360)
-    );
+    cinematicRevealTimer = window.setTimeout(function () {
+      document.body.classList.remove("is-cinematic-intro");
+      document.body.classList.add("is-cinematic-revealed");
+      cinematicRevealTimer = null;
+    }, 1420);
   }
 
   /**
@@ -3417,6 +3296,80 @@
     });
   }
 
+  /**
+   * 單屏沉浸式開場（Landing Gate）：
+   * 初始進入僅呈現黑洞主視覺首屏，點擊 EXPLORE 或導覽連結後展開完整節目單並平滑捲動
+   */
+  function setupExploreLanding() {
+    const heroSection = document.getElementById("hero-section");
+    if (!heroSection) return;
+
+    const heroMain = heroSection.querySelector(".hero-main");
+    if (!heroMain) return;
+
+    document.body.classList.add("is-landing-locked");
+
+    const exploreBtn = createEl(
+      "button",
+      {
+        id: "explore-btn",
+        className: "explore-cta-btn",
+        attrs: {
+          type: "button",
+          "aria-expanded": "false",
+          "aria-controls": "cases-section"
+        }
+      },
+      [
+        createEl("span", { className: "explore-cta-text", text: "EXPLORE" }),
+        createEl("span", {
+          className: "explore-cta-arrow",
+          text: "↓",
+          attrs: { "aria-hidden": "true" }
+        })
+      ]
+    );
+
+    const ctaWrap = createEl("div", { className: "explore-cta-wrap" }, [exploreBtn]);
+    heroMain.appendChild(ctaWrap);
+
+    function unlockAndScroll(targetId) {
+      const wasLocked = document.body.classList.contains("is-landing-locked");
+      if (wasLocked) {
+        document.body.classList.remove("is-landing-locked");
+        document.body.classList.add("is-landing-unlocked");
+        exploreBtn.setAttribute("aria-expanded", "true");
+      }
+
+      const targetEl = document.getElementById(targetId || "cases-section");
+      if (targetEl) {
+        window.requestAnimationFrame(function () {
+          targetEl.scrollIntoView({
+            behavior: prefersReducedMotion() ? "auto" : "smooth",
+            block: "start"
+          });
+        });
+      }
+    }
+
+    exploreBtn.addEventListener("click", function () {
+      unlockAndScroll("cases-section");
+    });
+
+    // 若使用者在單屏狀態下直接點擊頂部導覽列或首屏資訊連結，也自動展開並捲動至目標區段
+    document.addEventListener("click", function (event) {
+      if (!document.body.classList.contains("is-landing-locked")) return;
+      const link = event.target && event.target.closest ? event.target.closest("a[href^='#']") : null;
+      if (!link) return;
+      const href = link.getAttribute("href") || "";
+      const targetId = href.slice(1);
+      if (targetId && targetId !== "hero-section" && targetId !== "main-content") {
+        event.preventDefault();
+        unlockAndScroll(targetId);
+      }
+    });
+  }
+
   function init() {
     const data = window.RESUME_DATA;
     if (!data) return;
@@ -3441,6 +3394,7 @@
     setupScrollSpy(data);
     setupButtonRipples();
     setup3DTiltCards();
+    setupExploreLanding();
     runBootSequence(data, false);
   }
 

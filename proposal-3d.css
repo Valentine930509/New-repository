@@ -15,6 +15,154 @@
   display: none !important;
 }
 
+/* 電影開場編舞：黑洞由 2.35x 拉遠至 1.0x 期間先隱藏文字，就位後依序交錯浮現 */
+body.is-cinematic-intro .site-header,
+body.is-cinematic-intro #hero-section .hero-kicker,
+body.is-cinematic-intro #hero-section .hero-title,
+body.is-cinematic-intro #hero-section .hero-role,
+body.is-cinematic-intro #hero-section .explore-cta-wrap,
+body.is-cinematic-intro #hero-section .hero-meta-card {
+  opacity: 0;
+  pointer-events: none;
+  transition: none;
+}
+
+body.is-cinematic-intro #hero-section .hero-kicker {
+  transform: translateY(12px);
+}
+
+body.is-cinematic-intro #hero-section .hero-title {
+  transform: translateY(20px) scale(0.96);
+}
+
+body.is-cinematic-intro #hero-section .hero-role,
+body.is-cinematic-intro #hero-section .explore-cta-wrap,
+body.is-cinematic-intro #hero-section .hero-meta-card {
+  transform: translateY(16px);
+}
+
+body.is-cinematic-revealed .site-header,
+body.is-cinematic-revealed #hero-section .hero-kicker,
+body.is-cinematic-revealed #hero-section .hero-title,
+body.is-cinematic-revealed #hero-section .hero-role,
+body.is-cinematic-revealed #hero-section .explore-cta-wrap,
+body.is-cinematic-revealed #hero-section .hero-meta-card {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity 820ms var(--ease-out-expo),
+    transform 900ms var(--ease-out-expo);
+}
+
+body.is-cinematic-revealed #hero-section .hero-kicker {
+  transition-delay: 0ms;
+}
+
+body.is-cinematic-revealed #hero-section .hero-title {
+  transition-delay: 140ms;
+}
+
+body.is-cinematic-revealed #hero-section .hero-role {
+  transition-delay: 320ms;
+}
+
+body.is-cinematic-revealed #hero-section .explore-cta-wrap {
+  transition-delay: 480ms;
+}
+
+body.is-cinematic-revealed #hero-section .hero-meta-card,
+body.is-cinematic-revealed .site-header {
+  transition-delay: 640ms;
+}
+
+/* 單屏沉浸式開場鎖定：點擊 EXPLORE 前僅顯示首屏，並先隱藏中間章節導覽 */
+body.is-landing-locked #cases-section,
+body.is-landing-locked #experience-section,
+body.is-landing-locked #credentials-section,
+body.is-landing-locked #faq-section,
+body.is-landing-locked #site-footer {
+  display: none !important;
+}
+
+body.is-landing-locked .site-nav {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-4px);
+}
+
+.site-nav {
+  transition:
+    opacity 380ms var(--ease-out-expo),
+    transform 380ms var(--ease-out-expo);
+}
+
+body.is-landing-unlocked #cases-section,
+body.is-landing-unlocked #experience-section,
+body.is-landing-unlocked #credentials-section,
+body.is-landing-unlocked #faq-section {
+  animation: exploreReveal 560ms var(--ease-out-expo) both;
+}
+
+@keyframes exploreReveal {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 首屏 EXPLORE 按鈕（LSO 劇院暖金細框風格） */
+.explore-cta-wrap {
+  margin-top: 30px;
+}
+
+.explore-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 32px;
+  border: 1px solid rgba(230, 177, 101, 0.72);
+  border-radius: 4px;
+  background-color: rgba(11, 11, 13, 0.58);
+  color: #f5f3ee;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color 240ms var(--ease-out-expo),
+    color 240ms var(--ease-out-expo),
+    border-color 240ms var(--ease-out-expo),
+    transform 240ms var(--ease-out-expo);
+}
+
+.explore-cta-btn:hover {
+  background-color: #e6b165;
+  border-color: #e6b165;
+  color: #0b0b0d;
+  transform: translateY(-2px);
+}
+
+.explore-cta-btn:focus-visible {
+  outline: 2px solid #e6b165;
+  outline-offset: 4px;
+}
+
+.explore-cta-arrow {
+  display: inline-block;
+  font-size: 14px;
+  transition: transform 240ms var(--ease-out-expo);
+}
+
+.explore-cta-btn:hover .explore-cta-arrow {
+  transform: translateY(3px);
+}
+
 .inspector-fab[hidden] {
   display: none !important;
 }
@@ -26,9 +174,25 @@ body {
   background-color: #0b0b0d;
 }
 
-/* 經典單欄容器寬度優化為 960px 編輯誌比例 */
+/* 經典單欄容器寬度優化 ＋ 現代幾何無襯線字體系統（Space Grotesk × Noto Sans TC） */
 [data-page-layout="classic"] {
   --max-width: 980px;
+}
+
+:root,
+[data-style="editorial"] {
+  --font-display: "Space Grotesk", "Noto Sans TC", "Inter", -apple-system, sans-serif;
+  --font-sans: "Inter", "Noto Sans TC", -apple-system, sans-serif;
+}
+
+.brand-link,
+.hero-title,
+.section-title,
+.case-title,
+.exp-company,
+.qa-question,
+.credential-name {
+  font-family: var(--font-display);
 }
 
 .layout-shell,
@@ -146,44 +310,48 @@ body {
 
 #hero-section .hero-title {
   color: #ffffff;
-  font-size: clamp(36px, 5.4vw, 66px);
-  line-height: 1.12;
-  letter-spacing: -0.02em;
-  margin-bottom: 18px;
-  text-shadow: 0 2px 24px rgba(4, 4, 6, 0.92), 0 1px 6px rgba(4, 4, 6, 0.85);
+  font-family: var(--font-display);
+  font-size: clamp(34px, 6.2vw, 88px);
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  margin-bottom: 22px;
+  text-shadow: 0 4px 28px rgba(4, 4, 6, 0.92), 0 1px 8px rgba(4, 4, 6, 0.85);
 }
 
 #hero-section .hero-en-name {
-  display: inline-block;
+  display: block;
   color: #f0c27b;
-  font-style: italic;
-  font-weight: 500;
-  margin-left: 14px;
-  font-size: clamp(24px, 3.2vw, 40px);
+  font-family: "Space Grotesk", "Inter", sans-serif;
+  font-style: normal;
+  font-weight: 600;
+  text-transform: uppercase;
+  margin-left: 0;
+  margin-top: 14px;
+  font-size: clamp(15px, 1.7vw, 24px);
+  letter-spacing: 0.34em;
+  text-indent: 0.34em;
 }
 
 #hero-section .hero-role {
-  color: rgba(250, 248, 245, 0.94);
-  font-size: clamp(17px, 1.8vw, 22px);
-  font-weight: 500;
-  margin-bottom: 22px;
+  color: rgba(250, 248, 245, 0.88);
+  font-size: clamp(16px, 1.5vw, 20px);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  margin-bottom: 8px;
   max-width: none;
   text-shadow: 0 2px 18px rgba(4, 4, 6, 0.92);
 }
 
 #hero-section .hero-summary {
-  color: rgba(245, 243, 238, 0.82);
-  font-size: 16px;
-  line-height: 1.85;
-  max-width: 680px;
-  text-shadow: 0 2px 16px rgba(4, 4, 6, 0.94);
+  display: none;
 }
 
-/* 首屏底部：水平 4 欄節目基本資訊條（完全無四面框） */
+/* 首屏底部：電影海報式極簡一行資訊列（主講 · 類別 · 時長） */
 #hero-section .hero-meta-card {
   background-color: transparent;
   border: none;
-  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 0;
   box-shadow: none;
   padding-top: 18px;
@@ -194,22 +362,29 @@ body {
 }
 
 #hero-section .contact-list {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px 28px;
 }
 
 #hero-section .contact-item {
   border: none;
 }
 
+/* 首屏隱藏「協助演出人員：無」，保留於內頁 03 器材資訊完整呈現 */
+#hero-section .contact-item:nth-child(2) {
+  display: none;
+}
+
 #hero-section .contact-link {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 8px;
   padding: 0;
-  color: #f5f3ee;
+  color: rgba(245, 243, 238, 0.85);
 }
 
 #hero-section .contact-label {
@@ -219,8 +394,8 @@ body {
 }
 
 #hero-section .contact-value {
-  color: #f5f3ee;
-  font-size: 14px;
+  color: rgba(245, 243, 238, 0.86);
+  font-size: 13px;
   line-height: 1.5;
   white-space: normal;
 }
@@ -327,9 +502,10 @@ body {
 
 .section-title {
   color: var(--text);
-  font-size: clamp(28px, 3.6vw, 44px);
-  line-height: 1.18;
-  letter-spacing: -0.015em;
+  font-size: clamp(32px, 4vw, 52px);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
 }
 
 .section-subtitle {
@@ -425,7 +601,10 @@ body {
 
 .case-title {
   color: var(--text);
-  font-size: clamp(22px, 2.4vw, 30px);
+  font-size: clamp(22px, 2.4vw, 32px);
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: -0.015em;
   margin-bottom: 20px;
 }
 
@@ -595,12 +774,6 @@ body {
 }
 
 /* --- 6. 行動裝置響應式防溢出強化 --- */
-@media (max-width: 960px) {
-  #hero-section .contact-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 720px) {
   .section {
     padding-block: 52px;
@@ -608,7 +781,7 @@ body {
 
   #hero-section {
     padding-block: 44px 48px;
-    min-height: auto;
+    min-height: calc(100vh - 64px);
   }
 
   .header-inner {
@@ -636,30 +809,22 @@ body {
   }
 
   #hero-section .hero-title {
-    font-size: clamp(26px, 7vw, 34px);
-    line-height: 1.2;
+    font-size: clamp(28px, 8.2vw, 38px);
+    line-height: 1.14;
+    letter-spacing: -0.025em;
   }
 
   #hero-section .hero-en-name {
     display: block;
     margin-left: 0;
-    margin-top: 6px;
-    font-size: 20px;
+    margin-top: 10px;
+    font-size: 14px;
+    letter-spacing: 0.28em;
+    text-indent: 0.28em;
   }
 
   #hero-section .contact-list {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
-  }
-
-  #hero-section .contact-item {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-    padding-bottom: 12px;
-  }
-
-  #hero-section .contact-item:last-child {
-    border-bottom: none;
-    padding-bottom: 0;
+    gap: 8px 18px;
   }
 
   .perspective-bar,
@@ -679,6 +844,17 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  body.is-cinematic-intro .site-header,
+  body.is-cinematic-intro #hero-section .hero-kicker,
+  body.is-cinematic-intro #hero-section .hero-title,
+  body.is-cinematic-intro #hero-section .hero-role,
+  body.is-cinematic-intro #hero-section .explore-cta-wrap,
+  body.is-cinematic-intro #hero-section .hero-meta-card {
+    opacity: 1 !important;
+    transform: none !important;
+    pointer-events: auto !important;
+  }
+
   .tilt-card,
   .tilt-card.is-tilting,
   .tilt-card * {
@@ -689,6 +865,18 @@ body {
 }
 
 @media print {
+  body.is-landing-locked #cases-section,
+  body.is-landing-locked #experience-section,
+  body.is-landing-locked #credentials-section,
+  body.is-landing-locked #faq-section,
+  body.is-landing-locked #site-footer {
+    display: block !important;
+  }
+
+  .explore-cta-wrap {
+    display: none !important;
+  }
+
   html,
   body,
   #hero-section,
