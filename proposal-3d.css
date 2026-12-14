@@ -164,6 +164,7 @@ body.is-landing-unlocked #faq-section {
 }
 
 .inspector-fab[hidden],
+.bg-particles-canvas[hidden],
 .bg-blackhole-gl[hidden] {
   display: none !important;
 }

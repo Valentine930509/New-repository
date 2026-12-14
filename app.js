@@ -1746,9 +1746,15 @@
       ctx.restore();
     }
 
+    function isWebGLBlackHoleActive() {
+      if (mode !== "blackhole") return false;
+      const glBH = getBlackHoleGL();
+      return Boolean(glBH && glBH.isSupported);
+    }
+
     /* --- 主動畫迴圈（使用 performance.now() 計算 120Hz 時間步長校正 dt） --- */
     function frame() {
-      if (mode === "off" || document.hidden) {
+      if (mode === "off" || document.hidden || isWebGLBlackHoleActive()) {
         rafId = null;
         lastFrameTime = 0;
         return;
@@ -1805,7 +1811,7 @@
     }
 
     function start() {
-      if (mode === "off" || document.hidden) return;
+      if (mode === "off" || document.hidden || isWebGLBlackHoleActive()) return;
       if (rafId === null) {
         lastFrameTime = 0;
         rafId = window.requestAnimationFrame(frame);
@@ -1826,12 +1832,14 @@
 
       const glBH = getBlackHoleGL();
       if (mode === "blackhole" && glBH && glBH.isSupported) {
+        canvas.hidden = true;
         glBH.setActive(true);
         return;
       }
       if (glBH) {
         glBH.setActive(false);
       }
+      canvas.hidden = mode === "off";
 
       if (mode !== "off") {
         refreshPalette();
@@ -1904,9 +1912,11 @@
         if (glBH && glBH.isSupported) {
           mode = "blackhole";
           stop();
+          canvas.hidden = true;
           glBH.replayIntro();
           return;
         }
+        canvas.hidden = false;
         if (mode !== "blackhole") {
           setMode("blackhole");
         }
